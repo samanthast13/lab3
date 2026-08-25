@@ -1,14 +1,24 @@
 import { useState, useEffect } from "react";
 
-export default function CatFetcher() {
-  const [gatos, setGatos] = useState<{ id: string; url: string }[]>([]);
-  const [refresh, setRefresh] = useState(0);
+function useFetch(url: string, trigger: number) {
+  const [data, setData] = useState<{ id: string; url: string }[]>([]);
 
   useEffect(() => {
-    fetch("https://api.thecatapi.com/v1/images/search?limit=3")
+    fetch(url)
       .then((res) => res.json())
-      .then(setGatos);
-  }, [refresh]);
+      .then(setData);
+  }, [url, trigger]);
+
+  return data;
+}
+
+export default function CatFetcher() {
+  const [refresh, setRefresh] = useState(0);
+
+  const gatos = useFetch(
+    "https://api.thecatapi.com/v1/images/search?limit=3",
+    refresh
+  );
 
   return (
     <div style={styles.page}>
@@ -17,7 +27,7 @@ export default function CatFetcher() {
         <p style={styles.subtitle}>meoww</p>
 
         <button style={styles.button} onClick={() => setRefresh((r) => r + 1)}>
-          hola
+          holaa
         </button>
 
         <div style={styles.grid}>
